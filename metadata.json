@@ -1,0 +1,6 @@
+{
+  "name": "Viral Mini-Series Architect",
+  "description": "An AI-powered showrunner and screenwriter specifically tailored for creating highly engaging, short-form micro-dramas for platforms like TikTok, Reels, and Shorts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
