@@ -27,6 +27,7 @@ import {
   ExternalLink,
   ChevronRight,
   ClipboardCheck,
+  Clipboard,
   Video,
   BarChart2,
   Key,
@@ -67,6 +68,7 @@ export default function App() {
   // BYOK specific states
   const [showByokModal, setShowByokModal] = useState(false);
   const [byokInput, setByokInput] = useState('');
+  const [copiedPrompt, setCopiedPrompt] = useState<'character' | 'ambient' | null>(null);
 
   // Load saved configurations from LocalStorage
   useEffect(() => {
@@ -485,33 +487,101 @@ export default function App() {
             </div>
           </div>
 
-          {/* Social Heat Map Section requested in UI */}
-          <div className="mt-4 lg:mt-auto pt-4 border-t border-[#1a1a1c]">
-            <div className="bg-[#111113] p-3 rounded border border-[#1a1a1c]">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-[9px] text-red-500 font-bold uppercase tracking-wider italic flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> VIRAL METRIC PULSE
-                </p>
-                <span className="text-[9px] font-mono text-slate-500">TENSION: {tensionMeter}%</span>
-              </div>
-              
-              {/* Live equalizer simulation */}
-              <div className="h-12 flex items-end space-x-1 border-b border-gray-900 pb-1 mt-1">
-                {heatLevels.map((val, idx) => (
-                  <div key={idx} className="flex-1 bg-[#1a1313] rounded-t relative group overflow-hidden" style={{ height: '100%' }}>
-                    <div
-                      className="absolute bottom-0 left-0 right-0 rounded-t bg-gradient-to-t from-red-900 via-red-600 to-red-400 transition-all duration-300"
-                      style={{ height: `${val}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="flex justify-between text-[7px] font-mono text-slate-600 pt-1.5 lowercase">
-                <span>0.00s (Hook)</span>
-                <span>30.00s</span>
-                <span>60.00s (Loop)</span>
-              </div>
-            </div>
+          {/* Quick Prompts */}
+          <div className="mt-4 lg:mt-auto pt-4 border-t border-[#1a1a1c] space-y-3">
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(`Using the uploaded image as the sole visual reference, generate a complete 
+character model sheet that faithfully replicates the exact art style, 
+rendering technique, color palette, texture quality, and realism level 
+shown in the reference — no stylistic deviation.
+
+Layout: two rows on a plain neutral background.
+
+Row 1 — Full body turnaround (four panels, left to right):
+Front view / Left profile / Right profile / Back view
+Subject stands in a relaxed A-pose throughout. Maintain identical scale, 
+proportions, and silhouette clarity across all four panels. Head height 
+must align horizontally. Anatomy accurate, spacing even, panel edges clean.
+
+Row 2 — Portrait close-ups (three panels, left to right, centered 
+beneath row 1):
+Front portrait / Left profile portrait / Right profile portrait
+Facial scale consistent across all three. High detail, same crop depth.
+
+Lighting rules: single consistent light source direction, same intensity 
+and softness in every panel. Natural controlled shadows only — no dramatic 
+mood shifts, no competing light sources between views.
+
+Identity must be locked: same face, same features, same colors, zero 
+variation between panels. No text labels. No watermarks. No background 
+elements. Output sharp, print-ready.`);
+                setSuccessMessage("CHARACTER 360 prompt copied to clipboard!");
+                setCopiedPrompt('character');
+                setTimeout(() => setCopiedPrompt(null), 2000);
+              }}
+              className={`w-full px-4 py-3 border rounded-lg text-[10px] font-mono font-bold tracking-widest uppercase transition-all flex items-center justify-between group shadow-sm ${
+                copiedPrompt === 'character' 
+                  ? 'bg-green-900/40 text-green-400 border-green-500/50' 
+                  : 'bg-[#111113] hover:bg-black border-[#1a1a1c] hover:border-red-600/50 text-slate-300'
+              }`}
+            >
+              <span>CHARACTER 360</span>
+              {copiedPrompt === 'character' ? (
+                <ClipboardCheck size={14} className="text-green-500" />
+              ) : (
+                <Clipboard size={14} className="text-slate-600 group-hover:text-red-500" />
+              )}
+            </button>
+
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(`Using the uploaded image as the sole reference, generate a complete 
+environment breakdown sheet that faithfully matches the exact visual style, 
+color grading, lighting mood, texture quality, and realism level of the 
+reference — no stylistic deviation.
+
+Layout: two rows of four panels each, clean neutral border separating 
+panels, all on a dark or neutral background.
+
+Row 1 — Establishing & wide views (four panels, left to right):
+Full wide establishing shot / Slight left angle wide / Slight right angle 
+wide / Elevated overhead or high angle view
+Capture the full scope of the environment. Consistent horizon line where 
+applicable. Same time of day, same weather, same light direction across 
+all four.
+
+Row 2 — Detail & texture close-ups (four panels, left to right):
+Foreground detail / Mid-ground focal point / Background depth element / 
+Signature texture or surface close-up
+Each panel isolates one specific environmental detail at high magnification. 
+Sharp focus, no depth-of-field blur unless present in the reference.
+
+Lighting rules: locked to the reference — same color temperature, same 
+shadow direction, same atmospheric haze or clarity level in every panel. 
+No mood shifts between panels.
+
+Environment must feel continuous: all 8 panels read as the same location, 
+same moment, same world. No text labels. No watermarks. No added elements 
+not present in the reference. Output crisp, print-ready, even spacing 
+between all panels.`);
+                setSuccessMessage("AMBIENT 360 prompt copied to clipboard!");
+                setCopiedPrompt('ambient');
+                setTimeout(() => setCopiedPrompt(null), 2000);
+              }}
+              className={`w-full px-4 py-3 border rounded-lg text-[10px] font-mono font-bold tracking-widest uppercase transition-all flex items-center justify-between group shadow-sm ${
+                copiedPrompt === 'ambient' 
+                  ? 'bg-green-900/40 text-green-400 border-green-500/50' 
+                  : 'bg-[#111113] hover:bg-black border-[#1a1a1c] hover:border-red-600/50 text-slate-300'
+              }`}
+            >
+              <span>AMBIENT 360</span>
+              {copiedPrompt === 'ambient' ? (
+                <ClipboardCheck size={14} className="text-green-500" />
+              ) : (
+                <Clipboard size={14} className="text-slate-600 group-hover:text-red-500" />
+              )}
+            </button>
           </div>
         </aside>
 
